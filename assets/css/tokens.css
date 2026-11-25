@@ -27,7 +27,8 @@
   --measure:42rem;        /* width of article text */
   --wide:70rem;           /* width of figures and the homepage grid */
   --gutter:clamp(18px,4vw,40px);
-  --radius:12px;
+  --radius:12px;          /* figures and thumbnails */
+  --radius-control:8px;   /* buttons and menus */
 
   /* Colors: light */
   color-scheme:light;
