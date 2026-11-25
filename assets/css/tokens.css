@@ -5,23 +5,23 @@
    ========================================================================== */
 :root{
   /* Fonts: system fonts, so nothing downloads and text appears at once */
-  --font-heading:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,"Noto Serif",Georgia,serif;
-  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-heading:var(--font-body);
 
   /* Text sizes */
   --text-sm:.9375rem;                      /* captions, tables, controls */
   --text-body:1.125rem;                    /* article text */
   --text-card:clamp(1.3rem,2vw,1.55rem);   /* module titles on the homepage */
   --text-h2:1.6rem;                        /* section headings */
-  --text-h1:clamp(2rem,4.6vw,3.1rem);      /* article titles */
-  --text-masthead:clamp(2.2rem,6vw,4rem);  /* homepage title */
+  --text-h1:clamp(2rem,4.4vw,2.9rem);      /* article titles */
+  --text-intro:clamp(1.7rem,3.6vw,2.4rem); /* homepage heading */
 
   /* Text details */
-  --weight-heading:700;
+  --weight-heading:680;
   --weight-strong:620;
   --leading-body:1.65;
   --leading-heading:1.14;
-  --tracking-heading:-.014em;
+  --tracking-heading:-.024em;
 
   /* Layout */
   --measure:42rem;        /* width of article text */

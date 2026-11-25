@@ -54,7 +54,8 @@ def cards(modules, root, eager):
 
 
 def write_page(out, root, site, main, **values):
-    defaults = {"head": "", "scripts": "", "og_type": "website", "site_title": esc(site["title"])}
+    defaults = {"head": "", "scripts": "", "og_type": "website", "site_title": esc(site["title"]),
+                "brand_bold": esc(site["bold"]), "brand_rest": esc(site["rest"])}
     text = fill(tpl("base").replace("{{main}}", main), root, **{**defaults, **values})
     left = re.search(r"\{\{[^}]*\}\}", text)
     if left:
@@ -64,6 +65,8 @@ def write_page(out, root, site, main, **values):
 
 def build():
     site = json.loads(read("site.json"))
+    site["bold"], site["rest"] = site["title"]  # shown in bold and regular weight in the header
+    site["title"] = f'{site["bold"]} {site["rest"]}'
     modules = [load(slug) for slug in site["modules"]]
     title, tagline = esc(site["title"]), esc(site["tagline"])
 
