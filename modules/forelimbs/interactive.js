@@ -26,7 +26,7 @@ root.innerHTML =
     '<button type="button" class="ix-btn quiet fl-in" aria-label="Zoom in">Zoom in</button><button type="button" class="ix-btn quiet fl-out" aria-label="Zoom out">Zoom out</button><button type="button" class="ix-btn quiet fl-reset">Reset view</button></div>' +
   '<ul class="fl-legend" hidden></ul></div>';
 
-const $ = s => root.querySelector(s), stage = $('.fl-stage'), cv = $('canvas'), R = LimbRenderer(cv, IX.token(root, '--stage-bg') || '#000000');
+const $ = s => root.querySelector(s), stage = $('.fl-stage'), cv = $('canvas'), R = LimbRenderer(cv);
 if (!R) { // no WebGL: leave only the message
   $('.fl').innerHTML = '<div class="ix-stage"><p class="ix-fail">This interactive needs WebGL, which is turned off or unavailable in this browser.</p></div>'; return; }
 const lay = $('.fl-labels'), silBox = $('.fl-sil'), silEls = Array.from(silBox.children), bonesEl = $('.fl-bones'), boneList = $('.fl-bones ul'), five = $('.fl-five'), hint = $('.fl-hint');
@@ -52,11 +52,12 @@ function currentPose() {
 
 // ----- painting -----
 let typeCol, digCol;
-const SKIN = R.lin('#b38a70');
+let skinCol;
+function readTheme() { R.background(IX.token(root, '--stage-bg')); skinCol = R.lin(IX.token(root, '--fl-skin')); }
 function paint() {
   typeCol = {}; Object.keys(D.TYPE).forEach(k => { typeCol[k] = R.lin(D.TYPE[k][1]); }); digCol = D.DIG.map(d => R.lin(d[1]));
   const byBone = mode === 'type';
-  boneList.innerHTML = BONE_ORDER.map(k => '<li style="--c:' + (byBone ? D.TYPE[k][1] : '#9aa3ab') + '"><i></i>' + D.TYPE[k][0] + '</li>').join('');
+  boneList.innerHTML = BONE_ORDER.map(k => '<li style="--c:' + (byBone ? D.TYPE[k][1] : 'var(--stage-muted)') + '"><i></i>' + D.TYPE[k][0] + '</li>').join('');
   legend.hidden = byBone; legend.innerHTML = D.DIG.map(d => '<li style="--c:' + d[1] + '"><i></i>' + d[0] + '</li>').join('');
   run.request();
 }
@@ -66,7 +67,7 @@ function render() {
   const cam = { rx: rx, ry: ry, cx: p.box.cx, cy: p.box.cy, dist: fit * zoom, tan: TAN };
   const bones = p.bones.map(b => ({ a: b.a, b: b.b, r: effR(b), col: mode === 'type' ? typeCol[b.k] : digCol[b.g] }));
   const dots = p.carps.map(c => ({ x: c[0], y: c[1], r: p.cr * CB }));
-  R.draw(cam, bones, dots, mode === 'type' ? typeCol.carp : digCol[0], showM ? { pts: p.skin, color: SKIN, alpha: .6 } : null, p.hoof.w > .01 ? { a: p.hoof.b.a, b: p.hoof.b.b, alpha: p.hoof.w } : null);
+  R.draw(cam, bones, dots, mode === 'type' ? typeCol.carp : digCol[0], showM ? { pts: p.skin, color: skinCol, alpha: .6 } : null, p.hoof.w > .01 ? { a: p.hoof.b.a, b: p.hoof.b.b, alpha: p.hoof.w } : null);
   const sw = ease(cl((p.k - .25) / .5)); silEls.forEach((e, j) => set(e, 'opacity', ((j === p.ia ? 1 - sw : j === p.ib ? sw : 0) * .9).toFixed(2))); // silhouettes crossfade
   placeLabels(p, cam);
 }
@@ -216,7 +217,8 @@ Array.prototype.forEach.call(root.querySelectorAll('input[name=fl-mode]'), r => 
 $('.fl-lbl').onchange = e => { showL = e.target.checked; run.request(); };
 $('.fl-mem').onchange = e => { showM = e.target.checked; run.request(); };
 
-paint(); run.measure(); sync();
+readTheme(); paint(); run.measure(); sync();
+IX.onTheme(() => { readTheme(); render(); });
 
 // used by tools/thumbnails.py and for debugging in the browser console
 root.interactive = {

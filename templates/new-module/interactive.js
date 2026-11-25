@@ -19,6 +19,7 @@ IX.define('{{slug}}', function (root) {
   });
   button.onclick = () => { running = !running; button.textContent = running ? 'Pause' : 'Play'; run.request(); };
   button.textContent = running ? 'Pause' : 'Play';
+  IX.onTheme(draw);
   run.measure(); if (running) run.request();
 
   // used by tools/thumbnails.py and for debugging in the browser console

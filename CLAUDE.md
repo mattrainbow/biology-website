@@ -5,7 +5,8 @@ README.md has the folder map and commands.
 
 - Never edit `index.html` or `modules/*/index.html`; edit sources and run `python3 build.py`. Commit the built pages.
 - Page fonts, sizes and colors come only from `assets/css/tokens.css`. Canvas text reads them with `IX.token()`.
-- Figures keep a dark stage in both light and dark mode.
+- Figures follow light/dark: read colors with `IX.token()`, re-read and redraw in `IX.onTheme()`. Put a module's own
+  theme colors in its interactive.css as variables (light on `:root`, dark on `:root[data-theme="dark"]`), as #rrggbb.
 - Interactives: call `IX.define(slug, root => ...)`, animate with `IX.runner` (it handles off-screen pausing and
   slow devices), use the `.ix-*` classes for controls, and set `root.interactive = { thumbnail() {...} }`.
 - Extra scripts are listed in article.html front matter: `scripts: a.js, interactive.js`.

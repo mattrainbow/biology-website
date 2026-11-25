@@ -1,3 +1,14 @@
+/* Colors inside the figure. The article's key uses the same ones, so they always match. */
+:root{
+  --fb-pz:#626a74;--fb-epi:#7d8590;--fb-sen:#b3bac2;--fb-vas:#929aa4;--fb-der:#b0b7be;--fb-osteo:#f6f7f8;
+  --fb-tissue:#d3dde5;--fb-edge:#8592a0;--fb-face:#a3afbb;--fb-zone:rgba(24,48,80,.05);
+  --fb-dermis:#bd9650;--fb-bone:#855a26;--fb-nerve:#343b45;--fb-spike:#7f8995;--fb-line:#2c333c;--fb-black-rim:#4d4d4d;
+}
+:root[data-theme="dark"]{
+  --fb-pz:#474747;--fb-epi:#5a5a5a;--fb-sen:#9a9ea4;--fb-vas:#6b6b6b;--fb-der:#8a8a8a;--fb-osteo:#d6d6d6;
+  --fb-tissue:#0f1114;--fb-edge:#6b7078;--fb-face:#50555d;--fb-zone:rgba(255,255,255,.14);
+  --fb-dermis:#e2c995;--fb-bone:#a47c45;--fb-nerve:#b9bdc4;--fb-spike:#c8c8c8;--fb-line:#000000;--fb-black-rim:#5a5a5a;
+}
 .fb-stage::before{content:"";display:block;padding-top:46.667%}
 .fb-spv{min-width:3em;font-variant-numeric:tabular-nums}
 @media(max-width:640px){

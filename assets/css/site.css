@@ -39,6 +39,8 @@ img{max-width:100%;height:auto;display:block}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:clamp(32px,4vw,52px) clamp(20px,3vw,36px)}
 .card a{display:block;color:inherit;text-decoration:none}
 .card-img{overflow:hidden;border-radius:var(--radius);background:var(--stage-bg);border:1px solid var(--stage-line)}
+.on-dark,:root[data-theme="dark"] .on-light{display:none}
+:root[data-theme="dark"] .on-dark{display:block}
 .card-img img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .35s ease}
 .card h2{font-size:var(--text-card);line-height:1.22;margin:18px 0 0}
 .card a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
@@ -75,4 +77,6 @@ tbody td{color:var(--muted)}
   .stack td{margin-top:6px}
   .stack td::before{content:attr(data-label) ": ";color:var(--ink);font-weight:var(--weight-strong)}
 }
-@media(prefers-reduced-motion:reduce){.card-img img{transition:none}.card a:hover img{transform:none}}
+@media(prefers-reduced-motion:reduce){.on-dark,:root[data-theme="dark"] .on-light{display:none}
+:root[data-theme="dark"] .on-dark{display:block}
+.card-img img{transition:none}.card a:hover img{transform:none}}

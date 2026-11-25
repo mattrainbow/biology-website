@@ -13,7 +13,8 @@ modules/<name>/           one folder per module, with everything it needs:
     article.html            title, summary and the text of the page
     interactive.js          the interactive
     interactive.css         styles only this module needs
-    thumbnail.jpg           homepage picture
+    thumbnail-light.jpg     homepage pictures, one for each mode
+    thumbnail-dark.jpg
     index.html              built page (don't edit)
 site.json                 site title, tagline, and the order of modules
 templates/                page shells: header, footer, homepage, cards

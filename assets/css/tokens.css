@@ -39,11 +39,11 @@
   --line:#dfe3e8;
   --accent:#1f56c4;
 
-  /* Figures keep a dark stage in both themes */
-  --stage-bg:#000000;
-  --stage-ink:#ecebe8;
-  --stage-muted:#a2a5a9;
-  --stage-line:transparent;
+  /* Figure stage: a pale blue-gray in light mode (write colors as #rrggbb) */
+  --stage-bg:#edf2f6;
+  --stage-ink:#1a2029;
+  --stage-muted:#586272;
+  --stage-line:#dde4eb;
   --figure-label:12px;    /* smallest label drawn inside a figure */
 }
 :root[data-theme="dark"]{
@@ -54,5 +54,10 @@
   --muted:#a3a9b4;
   --line:#363b45;
   --accent:#8db4ff;
+
+  /* Figure stage: dark gray in dark mode */
+  --stage-bg:#1d2025;
+  --stage-ink:#ecebe8;
+  --stage-muted:#a4a9b1;
   --stage-line:#2c3038;
 }

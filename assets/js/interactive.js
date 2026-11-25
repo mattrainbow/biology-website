@@ -6,6 +6,8 @@ window.IX = (function () {
 
   function define(name, mount) { Array.prototype.forEach.call(document.querySelectorAll('[data-interactive="' + name + '"]'), el => { el.innerHTML = ''; mount(el); }); }
   const token = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+  // run a function whenever the site switches between light and dark
+  function onTheme(fn) { if (window.MutationObserver) new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
   const reducedMotion = () => !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* o.frame(dt, now)  draw one frame; return true to keep animating
@@ -43,5 +45,5 @@ window.IX = (function () {
     document.addEventListener('visibilitychange', () => { last = performance.now(); sum = n = 0; });
     return { request: request, stop: stop, measure: measure, tier: () => tier };
   }
-  return { define: define, token: token, reducedMotion: reducedMotion, runner: runner };
+  return { define: define, token: token, onTheme: onTheme, reducedMotion: reducedMotion, runner: runner };
 })();

@@ -1,12 +1,12 @@
 /* A small WebGL 1 renderer: lit cylinders and spheres for bones, plus one flat translucent skin.
    Replaces a 600 KB 3D library with about 8 KB. */
-window.LimbRenderer = function (canvas, bg) {
+window.LimbRenderer = function (canvas) {
   'use strict';
   const opt = { alpha: true, antialias: true, depth: true, powerPreference: 'low-power' };
   let gl = canvas.getContext('webgl', opt) || canvas.getContext('experimental-webgl', opt);
   if (!gl) return null;
   const lin = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)); };
-  const back = lin(bg);
+  let back = [0, 0, 0];
 
   const VS = 'attribute vec3 p;attribute vec3 n;uniform mat3 R;uniform vec4 M;uniform vec3 S;uniform vec3 C;uniform vec4 P;uniform vec2 Z;varying vec3 vn;' +
     // M = centre x, y and long-axis direction x, y; S = scale across, along, deep; C = camera target x, y and bone depth; P = projection; Z = depth range
@@ -60,8 +60,8 @@ window.LimbRenderer = function (canvas, bg) {
     gl.useProgram(pr);
     U = {}; ['R', 'M', 'S', 'C', 'P', 'Z', 'K', 'flat_'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
     shapes = { tube: tube(16, 1, false), ball: ball(18, 12), hoof: tube(22, .62, true) }; skinBuf = gl.createBuffer(); buf = skinPts = null;
-    gl.enableVertexAttribArray(0); gl.clearColor(Math.pow(back[0], 1 / 2.2), Math.pow(back[1], 1 / 2.2), Math.pow(back[2], 1 / 2.2), 1);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enableVertexAttribArray(0); gl.clearColor(back[0], back[1], back[2], 1);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); // keeps the canvas itself opaque
   }
   function use(s) {
     if (buf === s) return; buf = s;
@@ -102,7 +102,7 @@ window.LimbRenderer = function (canvas, bg) {
     }
   }
   init();
-  const self = { draw: draw, lin: lin, onrestore: null };
+  const self = { draw: draw, background: hex => { back = lin(hex).map(v => Math.pow(v, 1 / 2.2)); gl.clearColor(back[0], back[1], back[2], 1); }, lin: lin, onrestore: null };
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { init(); if (self.onrestore) self.onrestore(); });
   return self;

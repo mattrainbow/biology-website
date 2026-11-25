@@ -53,13 +53,11 @@ function uMax(r) {
 }
 
 // ----- colours -----
-const C = { pz: [71, 71, 71], E: [90, 90, 90], sen: [154, 158, 164], mel: [8, 8, 8], yel: [218, 180, 44], V: [107, 107, 107], D: [138, 138, 138], B: [214, 214, 214] };
+const CELL = { pz: '--fb-pz', E: '--fb-epi', sen: '--fb-sen', V: '--fb-vas', D: '--fb-der', B: '--fb-osteo' }, FIXED = { mel: '#080808', yel: '#dab42c' }; // yellow and black pigment look the same in both modes
 const OXY = [232, 55, 47], DEOXY = [70, 98, 224], NBK = 10, FADE = 10;
 const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 const rgb = a => 'rgb(' + (a[0] | 0) + ',' + (a[1] | 0) + ',' + (a[2] | 0) + ')';
-// cell colours as they fade from progress-zone gray: PAL[type][0..FADE] = {body, nuc}
-const PAL = {};
-Object.keys(C).forEach(k => { PAL[k] = []; for (let i = 0; i <= FADE; i++) { const c = mix(C.pz, C[k], i / FADE); PAL[k].push({ body: rgb(c), nuc: rgb(mix(c, [0, 0, 0], .32)) }); } });
+const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 const BLOOD = []; for (let b = 0; b < NBK; b++) { const c = mix(OXY, DEOXY, b / (NBK - 1)); BLOOD.push(c); }
 
 // angle tables for the amoeboid outlines
@@ -104,6 +102,14 @@ function mount(root) {
   const under = document.createElement('canvas'), over = document.createElement('canvas'), bone = document.createElement('canvas');
   const uctx = under.getContext('2d'), octx = over.getContext('2d');
 
+  const PAL = {}; // cell colors as they fade from progress-zone gray: PAL[type][0..FADE] = {body, nuc}
+  const T = {}; // theme colors, from interactive.css and the site's tokens
+  function readTheme() {
+    const v = { bg: '--stage-bg', ink: '--stage-ink', muted: '--stage-muted', tissue: '--fb-tissue', edge: '--fb-edge', face: '--fb-face', zone: '--fb-zone', dermis: '--fb-dermis', bone: '--fb-bone', nerve: '--fb-nerve', spike: '--fb-spike', line: '--fb-line', blackRim: '--fb-black-rim' };
+    Object.keys(v).forEach(k => { T[k] = IX.token(root, v[k]); });
+    const C = { mel: hex(FIXED.mel), yel: hex(FIXED.yel) }; Object.keys(CELL).forEach(k => { C[k] = hex(IX.token(root, CELL[k])); });
+    Object.keys(C).forEach(k => { PAL[k] = []; for (let i = 0; i <= FADE; i++) { const c = mix(C.pz, C[k], i / FADE); PAL[k].push({ body: rgb(c), nuc: rgb(mix(c, [0, 0, 0], .32)) }); } });
+  }
   let cells, fibD, fibB, caps, pig, locF, leaveT, t, done, doneT, divisions, seed, tick = 0;
   let running = true, speed = 1, acc = 0, scale = 1, offY = 0, viewH = H, cssW = 0, boneHalf = 20, statNext = 0;
 
@@ -266,22 +272,22 @@ function mount(root) {
   function base(g) { g.setTransform(scale, 0, 0, scale, 0, offY * scale); }
   function clearLayers() {
     if (!cv.width) return;
-    uctx.globalAlpha = 1; uctx.setTransform(1, 0, 0, 1, 0, 0); uctx.fillStyle = '#000'; uctx.fillRect(0, 0, under.width, under.height);
+    uctx.globalAlpha = 1; uctx.setTransform(1, 0, 0, 1, 0, 0); uctx.fillStyle = T.bg; uctx.fillRect(0, 0, under.width, under.height);
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, over.width, over.height);
     for (const g of [uctx, octx]) { base(g); g.lineCap = 'round'; g.lineJoin = 'round'; }
     // final beak outline, faint, so you can see where it is heading
-    outline(uctx); uctx.fillStyle = '#0b0b0c'; uctx.fill(); uctx.lineCap = 'butt'; uctx.strokeStyle = '#5a5c60'; uctx.lineWidth = 1.5; uctx.setLineDash([5, 6]); uctx.stroke(); uctx.setLineDash([]);
-    uctx.strokeStyle = '#3a3c40'; uctx.lineWidth = 6; uctx.beginPath(); uctx.moveTo(X0 - 4, top(0) - 6); uctx.lineTo(X0 - 4, bot(0) + 6); uctx.stroke(); uctx.lineCap = 'round';
+    outline(uctx); uctx.fillStyle = T.tissue; uctx.fill(); uctx.lineCap = 'butt'; uctx.strokeStyle = T.edge; uctx.lineWidth = 1.5; uctx.setLineDash([5, 6]); uctx.stroke(); uctx.setLineDash([]);
+    uctx.strokeStyle = T.face; uctx.lineWidth = 6; uctx.beginPath(); uctx.moveTo(X0 - 4, top(0) - 6); uctx.lineTo(X0 - 4, bot(0) + 6); uctx.stroke(); uctx.lineCap = 'round';
     if (fibD) { for (const l of [fibB, fibD, caps]) for (const o of l) o.baked = false; }
   }
   function boneSprite() { // one settled osteocyte, drawn rotated for each settled bone cell
     const r = R0 * .84, ea = 1.3 * r, eb = .68 * r; boneHalf = Math.ceil(2.9 * r);
     bone.width = bone.height = Math.max(8, Math.ceil(boneHalf * 2 * scale)); const g = bone.getContext('2d'), k = bone.width / (boneHalf * 2);
     g.setTransform(k, 0, 0, k, bone.width / 2, bone.height / 2);
-    g.beginPath(); g.ellipse(0, 0, ea, eb, 0, 0, TAU); g.fillStyle = PAL.B[FADE].body; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.15; g.stroke();
-    g.strokeStyle = 'rgba(200,200,200,.8)'; g.lineWidth = .9; g.beginPath();
+    g.beginPath(); g.ellipse(0, 0, ea, eb, 0, 0, TAU); g.fillStyle = PAL.B[FADE].body; g.fill(); g.strokeStyle = T.line; g.lineWidth = 1.15; g.stroke();
+    g.globalAlpha = .8; g.strokeStyle = T.spike; g.lineWidth = .9; g.beginPath();
     for (let j = 0; j < 6; j++) { const a = j * Math.PI / 3 + (j % 2 ? .35 : -.2), d0 = j % 3 === 0 ? ea : eb * 1.1, d1 = d0 + r * 1.5; g.moveTo(Math.cos(a) * d0, Math.sin(a) * d0); g.lineTo(Math.cos(a) * d1, Math.sin(a) * d1); } g.stroke();
-    g.beginPath(); g.arc(0, 0, r * .32, 0, TAU); g.fillStyle = PAL.B[FADE].nuc; g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.arc(0, 0, r * .32, 0, TAU); g.fillStyle = PAL.B[FADE].nuc; g.fill();
   }
   function resize(cw, ch, dpr) {
     cssW = cw; for (const c of [cv, under, over]) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
@@ -363,7 +369,7 @@ function mount(root) {
   function batch(kind, lvl, list) {
     const P = PAL[kind][lvl], f = lvl / FADE, nr = kind === 'pz' || kind === 'V' ? .34 : kind === 'D' || kind === 'B' ? .32 : .3;
     ctx.beginPath(); for (const c of list) cellPath(c, f);
-    ctx.fillStyle = P.body; ctx.fill(); ctx.lineWidth = 1.15; ctx.strokeStyle = kind === 'mel' && f > .5 ? '#4d4d4d' : '#000'; ctx.stroke();
+    ctx.fillStyle = P.body; ctx.fill(); ctx.lineWidth = 1.15; ctx.strokeStyle = kind === 'mel' && f > .5 ? T.blackRim : T.line; ctx.stroke();
     if (kind === 'mel' && f > 0) { for (const c of list) shine(c, f); return; }
     ctx.beginPath(); for (const c of list) { const r = c.r * nr; ctx.moveTo(c.x + r, c.y); ctx.arc(c.x, c.y, r, 0, TAU); } ctx.fillStyle = P.nuc; ctx.fill();
   }
@@ -374,13 +380,14 @@ function mount(root) {
   }
   function dividing(c) { // pinches into two
     const p = (c.ph - (1 - MIT)) / MIT, rd = c.r / Math.SQRT2, rr = c.r + (rd - c.r) * p, off = rd * p, dx = c.ax * off, dy = c.ay * off, no = Math.max(off, rr * .45 * Math.min(1, p * 2));
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(c.x + dx, c.y + dy, rr + 1.2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(c.x - dx, c.y - dy, rr + 1.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = T.line; ctx.beginPath(); ctx.arc(c.x + dx, c.y + dy, rr + 1.2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(c.x - dx, c.y - dy, rr + 1.2, 0, TAU); ctx.fill();
     ctx.fillStyle = PAL.pz[0].body; ctx.beginPath(); ctx.arc(c.x + dx, c.y + dy, rr, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(c.x - dx, c.y - dy, rr, 0, TAU); ctx.fill();
     ctx.fillStyle = PAL.pz[0].nuc; for (let s = -1; s < 2; s += 2) { ctx.beginPath(); ctx.arc(c.x + s * c.ax * no, c.y + s * c.ay * no, rr * .28, 0, TAU); ctx.fill(); }
   }
   function spikes(list) { // canaliculi sprouting from settling bone cells
-    for (const c of list) { const s = c.set; if (s <= 0) continue; const r = c.r, ea = 1.3 * r, eb = .68 * r; ctx.strokeStyle = 'rgba(200,200,200,' + .8 * s + ')'; ctx.lineWidth = .9; ctx.beginPath();
+    for (const c of list) { const s = c.set; if (s <= 0) continue; const r = c.r, ea = 1.3 * r, eb = .68 * r; ctx.globalAlpha = .8 * s; ctx.strokeStyle = T.spike; ctx.lineWidth = .9; ctx.beginPath();
       for (let k = 0; k < 6; k++) { const a = c.oa + k * Math.PI / 3 + (k % 2 ? .35 : -.2), d0 = k % 3 === 0 ? ea : eb * 1.1, d1 = d0 + r * (.6 + .9 * s), x = Math.cos(a), y = Math.sin(a); ctx.moveTo(c.x + x * d0, c.y + y * d0); ctx.lineTo(c.x + x * d1, c.y + y * d1); } ctx.stroke(); }
+    ctx.globalAlpha = 1;
   }
   const ORDER = ['B', 'D', 'V', 'pz', 'E', 'sen', 'yel', 'mel'], groups = {};
   ORDER.forEach(k => { groups[k] = []; for (let i = 0; i <= FADE; i++) groups[k].push([]); });
@@ -403,7 +410,7 @@ function mount(root) {
   }
   function dendrites(c) {
     const f = Math.min(1, Math.max(0, (t - c.fs - 1) / 4)); if (f <= 0) return;
-    const inA = Math.atan2(c.ny, c.nx), outA = inA + Math.PI; ctx.lineCap = 'round'; ctx.strokeStyle = '#b4b8be';
+    const inA = Math.atan2(c.ny, c.nx), outA = inA + Math.PI; ctx.lineCap = 'round'; ctx.strokeStyle = T.nerve;
     // axon: one thicker process running inward, ending in a small branch
     const AL = 14 + 34 * f, ca = Math.cos(inA), sa = Math.sin(inA), qx = -sa, qy = ca, wob = c.dA[0] * 3, ax = [];
     for (let k = 0; k <= 10; k++) { const s = k / 10, d = c.r * .6 + AL * s, o = Math.sin(s * Math.PI * 1.5) * wob * s; ax.push([c.x + ca * d + qx * o, c.y + sa * d + qy * o]); }
@@ -411,7 +418,7 @@ function mount(root) {
     if (f > .6) {
       const e = ax[10], g = (f - .6) / .4, bl = 7 * g; ctx.lineWidth = 1.1; ctx.beginPath();
       for (const s of [-.7, 0, .75]) { const ba = inA + s + wob * .03, mx = e[0] + Math.cos(ba) * bl, my = e[1] + Math.sin(ba) * bl; ctx.moveTo(e[0], e[1]); ctx.lineTo(mx, my); ctx.lineTo(mx + Math.cos(ba + .5) * bl * .45, my + Math.sin(ba + .5) * bl * .45); } ctx.stroke();
-      ctx.fillStyle = '#c8ccd2'; ctx.beginPath(); ctx.arc(e[0], e[1], 1.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = T.nerve; ctx.beginPath(); ctx.arc(e[0], e[1], 1.6, 0, TAU); ctx.fill();
     }
     // dendrites: spiky, fanning out towards the beak surface between neighbouring cells
     c.dA.forEach((o, k) => {
@@ -425,23 +432,23 @@ function mount(root) {
   function drawLabels() {
     const u1 = W / cssW, narrow = cssW < 640, fs = Math.max(15, LABEL * u1), lw = Math.max(1.2, u1); // never smaller than the site's label size
     ctx.textBaseline = 'alphabetic'; ctx.font = '600 ' + fs + 'px ' + FONT; ctx.textAlign = 'center';
-    ctx.save(); ctx.translate(X0 - 18, (top(0) + bot(0)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#9a9da3'; ctx.fillText(narrow ? 'Face' : 'Attachment to the face', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(X0 - 18, (top(0) + bot(0)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = T.muted; ctx.fillText(narrow ? 'Face' : 'Attachment to the face', 0, 0); ctx.restore();
     if (!done) {
       const half = ctx.measureText('Progress zone').width / 2 + 10, arrow = fs * 1.05, fx = Math.min(Math.max(locF.reduce((a, b) => a + b, 0) / NB - PZW / 2, X0 + half), X1 - half), ty = Math.max(24 - offY + fs * .5, top(uOf(fx)) - 30 - arrow), ay = ty + arrow;
-      ctx.fillStyle = ctx.strokeStyle = '#ecebe8'; ctx.fillText('Progress zone', fx, ty); ctx.lineWidth = lw * 1.6; const k = fs / 15;
+      ctx.fillStyle = ctx.strokeStyle = T.ink; ctx.fillText('Progress zone', fx, ty); ctx.lineWidth = lw * 1.6; const k = fs / 15;
       ctx.beginPath(); ctx.moveTo(fx - 44 * k, ay); ctx.lineTo(fx + 40 * k, ay); ctx.stroke(); ctx.beginPath(); ctx.moveTo(fx + 50 * k, ay); ctx.lineTo(fx + 38 * k, ay - 6 * k); ctx.lineTo(fx + 38 * k, ay + 6 * k); ctx.fill();
     }
     const xs = narrow ? [180, 380, 570, 740] : [190, 345, 510, 670], names = ['Epithelium', 'Vascular layer', 'Dermis', 'Bone'];
     for (let k = 0; k < 4; k++) {
       const x = xs[k], a = ramp(x, 9, 2); if (a <= 0) continue;
       const u = uOf(x); bands(u); const dd = [bE * .5, (bE + bV) / 2, (bV + bD) / 2, bD + 28][k], yp = bot(u) - dd, yt = narrow ? 520 + fs * 1.5 * (k % 2) : 520;
-      ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = '#ecebe8'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, yt - fs * 1.15); ctx.lineTo(x, yp); ctx.stroke(); ctx.beginPath(); ctx.arc(x, yp, 2.2 * lw, 0, TAU); ctx.fill(); ctx.fillText(names[k], x, yt);
+      ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = T.ink; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, yt - fs * 1.15); ctx.lineTo(x, yp); ctx.stroke(); ctx.beginPath(); ctx.arc(x, yp, 2.2 * lw, 0, TAU); ctx.fill(); ctx.fillText(names[k], x, yt);
     }
     ctx.globalAlpha = 1;
   }
   function draw() {
     if (!cssW) return;
-    bakeFibers(fibB, '#a47c45', 1.4); bakeFibers(fibD, '#e2c995', 1);
+    bakeFibers(fibB, T.bone, 1.4); bakeFibers(fibD, T.dermis, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(under, 0, 0); base(ctx);
     if (zoneOn.checked && !done) {
       const h = 1 / NB, zx = b => (locF[Math.max(0, b - 1)] + 2 * locF[b] + locF[Math.min(NB - 1, b + 1)]) / 4 - PZW;
@@ -451,13 +458,13 @@ function mount(root) {
       for (let b = 0; b < NB; b++) { const x = clampX(zx(b)), u = uOf(x); ctx.lineTo(x, top(u) + thick(u) * (b + .5) * h); }
       ctx.lineTo(xz, bot(uOf(xz))); for (let i = 0; i < NS; i += 2) if (BXs[i] > xz) ctx.lineTo(BXs[i], BBy[i]);
       for (let i = NS - 1; i >= 0; i -= 2) if (BXs[i] > xa) ctx.lineTo(BXs[i], BTy[i]);
-      ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = T.zone; ctx.fill();
     }
-    ctx.lineCap = 'round'; growFibers(fibB, '#a47c45', 1.4); growFibers(fibD, '#e2c995', 1);
+    ctx.lineCap = 'round'; growFibers(fibB, T.bone, 1.4); growFibers(fibD, T.dermis, 1);
     drawCells(); drawCaps();
     for (const c of neurons) dendrites(c);
     // tidy anything that pokes past the face, then redraw the face line over it
-    ctx.fillStyle = '#000'; ctx.fillRect(X0 - 34, top(0) - 6, 34, TH + 12); ctx.fillStyle = '#3a3c40'; ctx.fillRect(X0 - 7, top(0) - 6, 6, TH + 12);
+    ctx.fillStyle = T.bg; ctx.fillRect(X0 - 34, top(0) - 6, 34, TH + 12); ctx.fillStyle = T.face; ctx.fillRect(X0 - 7, top(0) - 6, 6, TH + 12);
     if (labelsOn.checked) drawLabels();
     const now = performance.now();
     if (now > statNext) { statNext = now + 250; const s = (!done ? 'Progress zone dividing' : t - doneT < 14 ? 'Cells sorting into layers' : 'Layers formed') + ' · ' + cells.length + ' cells · ' + divisions + ' divisions'; if (stat.textContent !== s) stat.textContent = s; }
@@ -479,7 +486,8 @@ function mount(root) {
   sp.oninput = () => { speed = +sp.value; spv.textContent = speed + '×'; };
   labelsOn.onchange = zoneOn.onchange = () => run.request();
 
-  reset(); run.measure();
+  readTheme(); reset(); run.measure();
+  IX.onTheme(() => { readTheme(); if (cssW) { boneSprite(); clearLayers(); draw(); } });
   setRunning(!IX.reducedMotion());
   root.interactive = { thumbnail: () => { running = false; labelsOn.checked = false; root.interactive.seek(52); }, seek: secs => { reset(); for (let i = 0; i < secs * 60; i++) { tick++; step(STEP); } statNext = 0; draw(); }, pause: () => setRunning(false), redraw: draw, info: () => ({ t: t, cells: cells.length, divisions: divisions, done: done, tier: run.tier() }) };
 }

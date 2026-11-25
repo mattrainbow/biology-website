@@ -46,10 +46,9 @@ def load(slug):
     return {"slug": slug, "body": body.strip(), **meta}
 
 
-def cards(modules, root, eager):
+def cards(modules, root):
     return "".join(
-        fill(tpl("card").replace("{{slug}}", m["slug"]), root, title=esc(m["title"]),
-             loading="" if eager else 'loading="lazy"')
+        fill(tpl("card").replace("{{slug}}", m["slug"]), root, title=esc(m["title"]))
         for m in modules)
 
 
@@ -71,11 +70,11 @@ def build():
     title, tagline = esc(site["title"]), esc(site["tagline"])
 
     def thumb(m):
-        return f'{site["url"]}modules/{m["slug"]}/thumbnail.jpg'
+        return f'{site["url"]}modules/{m["slug"]}/thumbnail-light.jpg'
 
     write_page("index.html", "./", site, page="home", page_title=title, og_title=title, description=tagline,
                url=site["url"], og_image=thumb(modules[0]),
-               main=fill(tpl("home"), "./", tagline=tagline, cards=cards(modules, "./", True)))
+               main=fill(tpl("home"), "./", tagline=tagline, cards=cards(modules, "./")))
 
     for m in modules:
         slug, root = m["slug"], "../../"
@@ -89,7 +88,7 @@ def build():
                    head="".join(f'<link rel="stylesheet" href="{{{{asset:{c}}}}}">\n' for c in css),
                    scripts="".join(f'<script src="{{{{asset:{j}}}}}" defer></script>\n' for j in js),
                    main=fill(tpl("module"), root, title=esc(m["title"]), body=body,
-                             cards=cards([o for o in modules if o is not m], root, False)))
+                             cards=cards([o for o in modules if o is not m], root)))
     print(f"built homepage and {len(modules)} modules")
 
 

@@ -1,4 +1,4 @@
-/* Shared look of every interactive: the dark stage and its controls. */
+/* Shared look of every interactive: the stage and its controls. */
 .ix{font-size:var(--text-sm);line-height:1.5}
 .ix-stage{position:relative;overflow:hidden;background:var(--stage-bg);color:var(--stage-ink);border:1px solid var(--stage-line);border-radius:var(--radius)}
 .ix-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
