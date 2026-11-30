@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PAGE = """<!doctype html><html data-theme="THEME"><link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="/assets/css/interactive.css">
-<link rel="stylesheet" href="/modules/SLUG/interactive.css">\n<style>.dna .stage{height:750px!important}</style>
+<link rel="stylesheet" href="/modules/SLUG/interactive.css">\n<style>.dna .stage{height:750px!important}.ntx{border-radius:0!important}.ntx::before{padding-top:62.5%!important}</style>
 <style>html,body{margin:0;overflow:hidden;background:var(--stage-bg)}.ix-stage{width:1200px!important;height:750px!important;max-height:none!important;border:0!important;border-radius:0!important}.ix-stage::before{display:none!important}.ix-row,.ix-note{display:none!important}</style>
 <div data-interactive="SLUG"></div><script src="/assets/js/interactive.js"></script>SCRIPTS
 <script>setTimeout(function(){document.querySelector('[data-interactive]').interactive.thumbnail()},300)</script>"""
