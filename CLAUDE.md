@@ -13,4 +13,5 @@ README.md has the folder map and commands.
 - Must run well on weak devices. Measured traps: `alpha: false` canvases and full-shape `ctx.clip()` are very slow
   without a GPU. Batch paths by color, bake finished work into an offscreen canvas, avoid layout reads per frame.
 - Let the page scroll: no plain-wheel zoom, `touch-action: pan-y` on draggable canvases.
-- Keep all paths relative. Don't add third-party requests.
+- Keep all paths relative. Don't add third-party requests. Exception, for now: dna-to-protein loads three.js r128 from cdnjs.
+- dna-to-protein is dark in both site modes on purpose (the user asked). Its own colors are the `--d-*` variables.

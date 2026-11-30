@@ -80,13 +80,14 @@ def build():
         slug, root = m["slug"], "../../"
         css = ["assets/css/interactive.css", f"modules/{slug}/interactive.css"]
         names = [n.strip() for n in m.get("scripts", "interactive.js").split(",")]
-        js = ["assets/js/interactive.js"] + [f"modules/{slug}/{n}" for n in names]
+        js = ["assets/js/interactive.js"] + [n if n.startswith("https://") else f"modules/{slug}/{n}" for n in names]
         body = m["body"].replace("<!-- interactive -->", tpl("interactive").replace("{{slug}}", slug).strip())
         write_page(f"modules/{slug}/index.html", root, site, page="module",
                    page_title=f'{esc(m["title"])} | {title}', og_title=esc(m["title"]), og_type="article",
                    description=esc(m["summary"]), url=f'{site["url"]}modules/{slug}/', og_image=thumb(m),
                    head="".join(f'<link rel="stylesheet" href="{{{{asset:{c}}}}}">\n' for c in css),
-                   scripts="".join(f'<script src="{{{{asset:{j}}}}}" defer></script>\n' for j in js),
+                   scripts="".join(f'<script src="{j}" defer></script>\n' if j.startswith("https://")
+                                   else f'<script src="{{{{asset:{j}}}}}" defer></script>\n' for j in js),
                    main=fill(tpl("module"), root, title=esc(m["title"]), body=body,
                              cards=cards([o for o in modules if o is not m], root)))
     print(f"built homepage and {len(modules)} modules")

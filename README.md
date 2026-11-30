@@ -22,6 +22,8 @@ build.py                  builds the pages
 tools/thumbnails.py       retakes thumbnails
 ```
 
+The dna-to-protein module uses three.js for its 3D scene and stays dark in both modes.
+
 The forelimbs module is split further: `data.js` (the animals), `skeleton.js` (bone
 positions), `renderer.js` (3D drawing) and `interactive.js` (controls and labels).
 

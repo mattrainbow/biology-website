@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PAGE = """<!doctype html><html data-theme="THEME"><link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="/assets/css/interactive.css">
-<link rel="stylesheet" href="/modules/SLUG/interactive.css">
+<link rel="stylesheet" href="/modules/SLUG/interactive.css">\n<style>.dna .stage{height:750px!important}</style>
 <style>html,body{margin:0;overflow:hidden;background:var(--stage-bg)}.ix-stage{width:1200px!important;height:750px!important;max-height:none!important;border:0!important;border-radius:0!important}.ix-stage::before{display:none!important}.ix-row,.ix-note{display:none!important}</style>
 <div data-interactive="SLUG"></div><script src="/assets/js/interactive.js"></script>SCRIPTS
 <script>setTimeout(function(){document.querySelector('[data-interactive]').interactive.thumbnail()},300)</script>"""
@@ -25,7 +25,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         theme, slug = self.path.split("/")[2:]
         front = (ROOT / f"modules/{slug}/article.html").read_text().split("---\n", 2)[1]
         line = next((l for l in front.splitlines() if l.startswith("scripts:")), "scripts: interactive.js")
-        scripts = "".join(f'<script src="/modules/{slug}/{n.strip()}"></script>' for n in line.split(":", 1)[1].split(","))
+        names = [n.strip() for n in line.split(":", 1)[1].split(",")]
+        scripts = "".join(f'<script src="{n if n.startswith("https://") else f"/modules/{slug}/{n}"}"></script>' for n in names)
         body = PAGE.replace("THEME", theme).replace("SLUG", slug).replace("SCRIPTS", scripts).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
