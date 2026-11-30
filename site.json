@@ -6,6 +6,7 @@
   "tagline": "Short science lessons you can play with.",
   "url": "https://mattrainbow.github.io/biology-website/",
   "modules": [
+    "double-helix",
     "dna-to-protein",
     "forelimbs",
     "finch-beak"

@@ -46,10 +46,21 @@ def load(slug):
     return {"slug": slug, "body": body.strip(), **meta}
 
 
+def thumbs(slug):
+    """Interactive modules have a picture per color mode; an article can have one thumbnail.jpg for both."""
+    one = f"modules/{slug}/thumbnail.jpg"
+    if (ROOT / one).exists():
+        return one, one
+    return f"modules/{slug}/thumbnail-light.jpg", f"modules/{slug}/thumbnail-dark.jpg"
+
+
 def cards(modules, root):
-    return "".join(
-        fill(tpl("card").replace("{{slug}}", m["slug"]), root, title=esc(m["title"]))
-        for m in modules)
+    out = ""
+    for m in modules:
+        light, dark = thumbs(m["slug"])
+        card = tpl("card").replace("{{thumb_light}}", light).replace("{{thumb_dark}}", dark).replace("{{slug}}", m["slug"])
+        out += fill(card, root, title=esc(m["title"]))
+    return out
 
 
 def write_page(out, root, site, main, **values):
@@ -70,7 +81,7 @@ def build():
     title, tagline = esc(site["title"]), esc(site["tagline"])
 
     def thumb(m):
-        return f'{site["url"]}modules/{m["slug"]}/thumbnail-light.jpg'
+        return site["url"] + thumbs(m["slug"])[0]
 
     write_page("index.html", "./", site, page="home", page_title=title, og_title=title, description=tagline,
                url=site["url"], og_image=thumb(modules[0]),
@@ -78,9 +89,11 @@ def build():
 
     for m in modules:
         slug, root = m["slug"], "../../"
-        css = ["assets/css/interactive.css", f"modules/{slug}/interactive.css"]
-        names = [n.strip() for n in m.get("scripts", "interactive.js").split(",")]
-        js = ["assets/js/interactive.js"] + [n if n.startswith("https://") else f"modules/{slug}/{n}" for n in names]
+        css, js = [], []
+        if "<!-- interactive -->" in m["body"]:  # a plain article has no interactive, so no scripts
+            css = ["assets/css/interactive.css", f"modules/{slug}/interactive.css"]
+            names = [n.strip() for n in m.get("scripts", "interactive.js").split(",")]
+            js = ["assets/js/interactive.js"] + [n if n.startswith("https://") else f"modules/{slug}/{n}" for n in names]
         body = m["body"].replace("<!-- interactive -->", tpl("interactive").replace("{{slug}}", slug).strip())
         write_page(f"modules/{slug}/index.html", root, site, page="module",
                    page_title=f'{esc(m["title"])} | {title}', og_title=esc(m["title"]), og_type="article",
